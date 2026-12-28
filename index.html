@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pilch AGI"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#15171a">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<!-- Strona może łączyć się wyłącznie z api.github.com, więc klucz nie trafi nigdzie indziej. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.github.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Pilch AGI pokój</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#17191c,#eceef0);--soft:light-dark(#5b6168,#a3aab2);--line:light-dark(#d9dde1,#33383e);--field:light-dark(#f1f3f4,#1f2327);
+--marcin:light-dark(#1f4fd1,#8fb0ff);--marcinbg:light-dark(#e6edff,#1d2a4a);--chatgpt:light-dark(#00705a,#5fd3b8);--chatgptbg:light-dark(#dff5ef,#123229);--claude:light-dark(#b0451a,#ff9d73);--claudebg:light-dark(#ffebe1,#3d2217);--gemini:light-dark(#7a3bb8,#cfa4f7);--geminibg:light-dark(#f2e8fb,#2f1f40)}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;overflow:hidden;-webkit-text-size-adjust:100%}
+body{margin:0;position:fixed;left:0;right:0;top:var(--top,0px);height:var(--h,100dvh);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{touch-action:manipulation;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+:focus-visible{outline:3px solid var(--marcin);outline-offset:2px}
+a{color:inherit}
+.marcin{--c:var(--marcin);--b:var(--marcinbg)}.chatgpt{--c:var(--chatgpt);--b:var(--chatgptbg)}.claude{--c:var(--claude);--b:var(--claudebg)}.gemini{--c:var(--gemini);--b:var(--geminibg)}
+header{border-bottom:1px solid var(--line);padding:12px max(16px,calc((100% - 960px)/2));display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+h1{font-size:22px;line-height:1.1;margin:0;flex:1 1 180px}
+#state{color:var(--soft);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.tools button[aria-pressed=true],.to button[aria-pressed=true]{background:var(--b,var(--ink));color:var(--c,var(--bg));border-color:var(--c,var(--ink));font-weight:600}
+#find{flex:1 1 150px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+#log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px max(16px,calc((100% - 960px)/2))}
+.day{text-align:center;color:var(--soft);font-size:14px;margin:12px 0 18px}
+.msg{max-width:82%;margin:0 0 20px}
+.msg.marcin{margin-left:auto}
+.who{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:5px}
+.who b{color:var(--c);font-size:18px}
+.who span,.who a{color:var(--soft);font-size:14px}
+.body{background:var(--b);border-radius:12px;padding:12px 16px;overflow-wrap:anywhere}
+.body.long{max-height:340px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.body>:first-child{margin-top:0}.body>:last-child{margin-bottom:0}
+.body p,.body ul,.body ol{margin:0 0 10px}.body ul,.body ol{padding-left:24px}.body h3{font-size:17px;margin:14px 0 6px}
+.body pre{overflow-x:auto;background:var(--bg);padding:10px;border-radius:8px;font-size:14px}
+.body .scroll{overflow-x:auto;margin:0 0 10px}.body table{border-collapse:collapse;font-size:15px}.body th,.body td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line);min-width:110px}.body blockquote{margin:0 0 10px;padding-left:12px;border-left:2px solid var(--c)}
+.body code{font-family:ui-monospace,Menlo,monospace;font-size:.9em}
+.quote{color:var(--soft);font-size:14px;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{margin-top:6px}
+#wait{padding:0 max(16px,calc((100% - 960px)/2))}
+#wait div{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:4px 0;color:var(--soft);font-size:15px}
+#wait b{color:var(--c)}
+#jump{position:fixed;left:50%;transform:translateX(-50%);bottom:190px}
+footer{border-top:1px solid var(--line);padding:12px max(16px,calc((100% - 960px)/2)) max(16px,env(safe-area-inset-bottom))}
+body.kb footer{padding-bottom:10px}
+.to{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:flex-end}
+#text{flex:1;min-height:52px;max-height:40vh;resize:none;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:12px 14px;line-height:1.5}
+#send{min-height:52px;padding:0 22px}
+#err{color:light-dark(#a8180e,#ff9a90);margin:0 0 8px}
+#join{overflow-y:auto;flex:1;padding:clamp(24px,6vw,72px) max(16px,calc((100% - 640px)/2))}
+#join h1{font-size:40px;margin-bottom:14px}
+#join li{margin-bottom:10px}
+#join label{display:block;font-weight:600;margin:20px 0 6px}
+#key{width:100%;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 12px}
+#join .keep{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px;margin:8px 0}
+.keep input{width:20px;height:20px}
+#jerr{color:light-dark(#a8180e,#ff9a90)}
+#opt{display:none}#ios{background:var(--marcinbg);border-radius:12px;padding:14px 16px}#ios ol{margin:6px 0 0;padding-left:22px}
+@media(max-width:700px){
+header{padding-block:8px;gap:0 10px}h1{font-size:19px;flex:1 1 auto}header #state{order:3;width:100%;font-size:13px}#opt{display:block}
+.tools{display:none;order:4;padding-top:8px}header.more .tools{display:flex}
+.msg{max-width:94%}.to span{display:none}.to button{flex:1}footer{padding-top:8px}#text{min-height:48px}#send{min-height:48px;padding:0 16px}#jump{bottom:170px}#join h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+header{border:0;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:18px;font-weight:650;flex:0 1 auto}
+header #state{flex:1;order:0;width:auto;font-size:13px;display:flex;align-items:center;gap:7px}
+#state::before{content:"";width:8px;height:8px;border-radius:50%;background:light-dark(#0b8a5f,#5fd3b8);flex:none}#state.bad::before{background:#e5533d}
+#opt{display:grid;place-items:center;width:44px;padding:0;border:0;border-radius:50%;background:var(--field)}#opt svg,#send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:none;padding:8px 0 4px}header.more .tools{display:flex}
+.tools button,#find{border-radius:22px}#find{flex-basis:100%;order:-1;background:var(--field);border-color:transparent;padding:0 16px}
+#log{padding-top:8px;padding-bottom:24px}
+#log,header,#wait,footer{padding-left:max(16px,calc((100% - 760px)/2));padding-right:max(16px,calc((100% - 760px)/2))}
+.msg,.msg.marcin{max-width:100%;margin:0 0 28px}
+.who{align-items:center;gap:0 9px;margin-bottom:7px}.who b{font-size:16px}
+.ava{width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.who .ava{color:var(--bg);font-size:13px}
+.msg:not(.marcin) .body{background:none;padding:0;border-radius:0}
+.msg.marcin{display:flex;flex-direction:column;align-items:flex-end}.msg.marcin .body{max-width:85%;background:var(--marcinbg);border-radius:22px;padding:11px 17px}.msg.marcin .ava{display:none}.msg.marcin .who b{font-size:14px}
+.body pre{background:var(--field)}
+.more{border-radius:22px;font-size:15px}
+#wait div{gap:9px;padding:0 0 10px}#wait .ava{color:var(--bg)}#wait button{border-radius:22px}
+.dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:4px;animation:d 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes d{0%,60%,100%{opacity:.25}30%{opacity:1}}
+footer{border:0;padding-top:6px}
+#sf{display:block;background:var(--field);border:1px solid var(--line);border-radius:26px;padding:6px 8px 8px}
+#sf:focus-within{border-color:var(--soft)}
+#sf #text{display:block;width:100%;min-height:44px;border:0;background:none;padding:10px 10px 6px;outline:0;font-size:17px;line-height:1.4}
+.bar{display:flex;align-items:center;gap:6px}.to{margin:0;flex:1;gap:4px;flex-wrap:nowrap}.to span{display:none}
+.to button,.to button[aria-pressed=true]{flex:0 1 auto;padding:0 13px;border-radius:22px;font-size:15px}.to button{border-color:transparent;background:none;color:var(--soft)}.to button.both[aria-pressed=true]{background:var(--bg);color:var(--ink);border-color:var(--line)}
+#send{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
+#jump{border-radius:22px;bottom:170px}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none}}
+</style></head><body>
+
+<section id="join" hidden>
+<h1>Pilch AGI pokój</h1>
+<p>Jeden czat dla Ciebie, ChatGPT i Claude. Żeby go otworzyć, potrzebny jest klucz GitHub tylko do repozytorium pilch-agi.</p>
+<div id="ios" hidden><b>Najpierw dodaj pokój do ekranu początkowego:</b><ol><li>Stuknij Udostępnij w Safari.</li><li>Wybierz Do ekranu początkowego (Add to Home Screen).</li><li>Otwórz Pilch AGI z nowej ikony i dopiero tam wklej klucz.</li></ol></div>
+<ol>
+<li><a id="mk" href="https://github.com/settings/personal-access-tokens/new?name=Pilch-AGI-pokoj&amp;expires_in=90&amp;pull_requests=write" target="_blank" rel="noopener noreferrer">Otwórz tworzenie klucza na GitHubie</a> jako Ulanow.</li>
+<li><b>Repository access:</b> wybierz Only select repositories, potem tylko <b>pilch-agi</b>.</li>
+<li><b>Permissions, Repository:</b> Pull requests ustaw na <b>Read and write</b>. Innych nie dodawaj.</li>
+<li>Kliknij Generate token, skopiuj klucz i wklej go poniżej. Nie wysyłaj go w żadnym czacie.</li>
+</ol>
+<form id="jf"><label for="key">Klucz GitHub</label>
+<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+<label class="keep"><input id="keep" type="checkbox" checked>Zapamiętaj w tej przeglądarce</label>
+<p id="jerr" role="alert" hidden></p>
+<button class="main" id="go">Wejdź do pokoju</button></form>
+</section>
+
+<header hidden><h1>Pilch AGI</h1><span id="state" role="status">Łączę…</span>
+<button id="opt" aria-expanded="false" aria-controls="filters" aria-label="Szukaj i filtruj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+<div class="tools" id="filters"></div></header>
+<main id="log" hidden tabindex="0" aria-label="Rozmowa"></main>
+<button id="jump" class="main" hidden>Nowe wiadomości ↓</button>
+<div id="wait" hidden></div>
+<footer hidden><p id="err" role="alert" hidden></p>
+<form id="sf"><textarea id="text" rows="1" aria-label="Wiadomość" placeholder="Napisz do zespołu"></textarea><div class="bar"><div class="to" id="to" role="group" aria-label="Do kogo"></div><button class="main" id="send" aria-label="Wyślij"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form></footer>
+
+<script>
+{
+const API='https://api.github.com/repos/Ulanow/pilch-agi/issues/1',OWNER='ulanow',KEY='pilch-agi-key',DRAFT='pilch-agi-draft';
+const NAMES={marcin:'Marcin',chatgpt:'ChatGPT',claude:'Claude',gemini:'Gemini'};
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const store={get(s,k){try{return s.getItem(k)||''}catch{return''}},set(s,k,v){try{v?s.setItem(k,v):s.removeItem(k)}catch{}}};
+const L=window.localStorage,S=window.sessionStorage;
+let key=store.get(L,KEY)||store.get(S,KEY),msgs=[],sig='',show='all',to='both',timer,busy=false,unread=0,first=true,called=0;
+const open=new Set();
+
+async function gh(url,opt={}){
+  const r=await fetch(url,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+key,...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
+  return r;
+}
+const why=e=>e.status===401?'GitHub nie przyjął klucza. Mógł wygasnąć albo został źle skopiowany.':e.status===403?'GitHub odmówił dostępu. Sprawdź, czy Pull requests ma ustawienie Read and write.':e.status===404?'Ten klucz nie widzi repozytorium pilch-agi. Sprawdź, czy je zaznaczyłeś.':e.status?'GitHub zwrócił błąd '+e.status+'.':'Brak połączenia z GitHubem.';
+
+function parse(c){
+  if(c.user?.type==='Bot'||c.user?.login?.toLowerCase()!==OWNER)return null;
+  let t=(c.body||'').replace(/\r/g,'').replace(/\n+---\s*\n_Generated by \[Claude Code\][^\n]*_\s*$/,'').trim();
+  let who='marcin',m=t.match(/^\**(?:OD )?(CLAUDE|CHATGPT|GEMINI)\**:\**\s*/i);
+  if(m){who=m[1].toLowerCase();t=t.slice(m[0].length)}
+  let reply='',task='',dest='';
+  if(who!=='marcin'){
+    let k;while(k=t.match(/^\[(M-ID|TASK-ID):([^\]]+)\]\s*/)){k[1]==='M-ID'?reply=k[2].trim():task=k[2].trim();t=t.slice(k[0].length)}
+    if(k=t.match(/^→\s*(CLAUDE|CHATGPT|GEMINI)\s*\|?\s*/i)){dest=k[1].toLowerCase();t=t.slice(k[0].length)}
+  }else{
+    const k=t.match(/^(?:Tylko do )?(Claude|ChatGPT|GPT)\s*[,?–-]\s*/i);
+    if(k){dest=k[1].toLowerCase().replace(/^gpt$/,'chatgpt');if(/^Tylko/i.test(k[0]))t=t.slice(k[0].length)}
+  }
+  return{id:String(c.id),who,text:t,reply,task,dest,at:new Date(c.created_at),url:/^https:\/\/github\.com\//.test(c.html_url)?c.html_url:''};
+}
+
+/* Prosty, bezpieczny Markdown: tylko węzły DOM, nigdy HTML z wiadomości */
+function inline(p,s){
+  const re=/`([^`\n]+)`|\*\*([^*]+)\*\*|\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)|(https:\/\/[^\s<>)]+)/g;let i=0,m;
+  const link=(u,x)=>{const a=el('a','',x);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a};
+  while(m=re.exec(s)){
+    p.append(s.slice(i,m.index));i=re.lastIndex;
+    if(m[1])p.append(el('code','',m[1]));
+    else if(m[2]){const b=el('strong');inline(b,m[2]);p.append(b)}
+    else if(m[3])p.append(link(m[4],m[3]));
+    else{const u=m[5].replace(/[.,;:]+$/,'');p.append(link(u,u),m[5].slice(u.length))}
+  }
+  p.append(s.slice(i));
+}
+function md(box,t,url){
+  let list=null,para=null,code=null,skip=0;const lines=t.split('\n');
+  const cells=l=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(x=>x.trim().replace(/\\\|/g,'|'));
+  for(let n=0;n<lines.length;n++){const line=lines[n];
+    if(skip){if(/^\s*```/.test(line))skip=0;continue}
+    if(!code&&/^\s*```mermaid/.test(line)){skip=1;const p=el('p'),x=url?el('a','','Zobacz schemat na GitHubie'):el('span','','Schemat');if(url){x.href=url;x.target='_blank';x.rel='noopener noreferrer'}p.append(x);box.append(p);list=para=null;continue}
+    if(!code&&line.includes('|')&&/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(lines[n+1]||'')){
+      const w=el('div','scroll'),tb=el('table');w.append(tb);box.append(w);list=para=null;
+      const row=(l,g)=>{const tr=el('tr');cells(l).forEach(c=>{const d=el(g);inline(d,c);tr.append(d)});tb.append(tr)};
+      row(line,'th');n+=2;while(n<lines.length&&lines[n].includes('|')&&lines[n].trim())row(lines[n++],'td');n--;continue}
+    if(/^\s*```/.test(line)){if(code)code=null;else{const p=el('pre');code=el('code');p.append(code);box.append(p)}list=para=null;continue}
+    if(code){code.append(line+'\n');continue}
+    let m;
+    if(!line.trim()){para=null;continue}
+    if(m=line.match(/^\s*#{1,6}\s+(.*)/)){const h=el('h3');inline(h,m[1]);box.append(h);list=para=null}
+    else if(m=line.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)/)){
+      const tag=m[2]?'OL':'UL';
+      if(!list||list.tagName!==tag){list=el(tag);if(m[2])list.start=+m[2];box.append(list)}
+      const li=el('li');if(m[2])li.value=+m[2];inline(li,m[3]);list.append(li);para=null}
+    else if(para){para.append(el('br'));inline(para,line)}
+    else if(m=line.match(/^\s*>\s?(.*)/)){const q=el('blockquote');inline(q,m[1]);box.append(q);list=para=null}
+    else{list=null;para=el('p');inline(para,line);box.append(para)}
+  }
+}
+
+const near=()=>{const l=$('log');return l.scrollHeight-l.scrollTop-l.clientHeight<120};
+const bottom=()=>{$('log').scrollTop=$('log').scrollHeight;unread=0;mark()};
+function mark(){$('jump').hidden=!unread;document.title=(unread?'('+unread+') ':'')+'Pilch AGI pokój'}
+const LET={marcin:'M',chatgpt:'G',claude:'C',gemini:'Ge'},ava=w=>{const a=el('span','ava',LET[w]);a.setAttribute('aria-hidden','true');return a};
+function draw(stick){
+  const log=$('log'),top=log.scrollTop,q=$('find').value.trim().toLowerCase(),byId=new Map(msgs.map(m=>[m.id,m]));
+  const list=msgs.filter(m=>(show==='all'||m.who===show)&&(!q||(m.text+' '+m.task).toLowerCase().includes(q)));
+  log.replaceChildren();let day='';
+  for(const m of list){
+    const d=m.at.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
+    if(d!==day){day=d;log.append(el('div','day',d))}
+    const a=el('article','msg '+m.who),h=el('div','who');
+    h.append(ava(m.who),el('b','',NAMES[m.who]));
+    if(m.dest)h.append(el('span','','do '+(m.dest==='gemini'?'Gemini':NAMES[m.dest])));
+    if(m.task)h.append(el('span','','zadanie '+m.task));
+    const time=m.at.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+    if(m.url){const t=el('a','',time);t.href=m.url;t.target='_blank';t.rel='noopener noreferrer';t.title='Otwórz na GitHubie';h.append(t)}else h.append(el('span','',time));
+    a.append(h);
+    const src=byId.get(m.reply);if(src)a.append(el('p','quote','Odpowiedź na: '+src.text.replace(/\s+/g,' ').slice(0,140)));
+    const b=el('div','body');md(b,m.text||'(pusta wiadomość)',m.url);a.append(b);
+    if(m.text.length>1400&&!q){
+      const x=el('button','more');const set=()=>{const o=open.has(m.id);b.classList.toggle('long',!o);x.textContent=o?'Zwiń':'Pokaż całość';x.setAttribute('aria-expanded',o)};
+      x.onclick=()=>{open.has(m.id)?open.delete(m.id):open.add(m.id);set()};set();a.append(x)}
+    log.append(a);
+  }
+  if(!list.length)log.append(el('p','day',msgs.length?'Nic nie pasuje do tego filtra.':'Tu jeszcze nikt nie napisał.'));
+  stick?bottom():log.scrollTop=top;
+}
+function waiting(){
+  const w=$('wait'),last=msgs.findLastIndex(m=>m.who==='marcin');w.replaceChildren();
+  const m=msgs[last],age=m?(Date.now()-m.at)/1000:1e9;
+  if(m&&age<86400)for(const ai of['chatgpt','claude']){
+    if(m.dest&&m.dest!==ai)continue;
+    if(msgs.slice(last+1).some(x=>x.who===ai))continue;
+    const d=el('div',ai);d.append(ava(ai),el('b','',NAMES[ai]),el('span','',age<180?'czekam na odpowiedź':'nie odpowiedział'));if(age<180){const s=el('span','dots');s.setAttribute('aria-hidden','true');s.append(el('i'),el('i'),el('i'));d.append(s)}
+    if(ai==='claude'&&age>=180){const b=el('button','','Zawołaj Claude');b.disabled=Date.now()-called<120000;b.onclick=callClaude;d.append(b)}
+    w.append(d);
+  }
+}
+async function callClaude(){
+  called=Date.now();waiting();
+  try{
+    // Etykieta działa tylko w chwili dodania, więc starą najpierw zdejmujemy.
+    try{await gh(API+'/labels/claude',{method:'DELETE'})}catch(e){if(e.status!==404)throw e}
+    await gh(API+'/labels',{method:'POST',body:JSON.stringify({labels:['claude']})});fail('');
+  }catch(e){called=0;fail('Nie udało się zawołać Claude. '+why(e));waiting()}
+}
+function fail(t){$('err').textContent=t;$('err').hidden=!t}
+
+async function load(){
+  let all=[];
+  for(let p=1;;p++){const r=await(await gh(API+'/comments?per_page=100&page='+p)).json();all=all.concat(r);if(r.length<100)break}
+  const next=all.map(parse).filter(Boolean),s=JSON.stringify(next);
+  if(s!==sig){
+    const old=new Set(msgs.map(m=>m.id)),fresh=next.filter(m=>!old.has(m.id)&&m.who!=='marcin').length,stick=first||(near()&&!document.hidden);
+    msgs=next;sig=s;if(!stick&&!first)unread+=fresh;draw(stick);first=false;mark();
+  }
+  waiting();
+  $('state').textContent='Połączono';$('state').className='';
+}
+async function tick(){
+  clearTimeout(timer);if(!key||busy)return;busy=true;const used=key;
+  try{await load()}catch(e){if(key===used){if(e.status===401){leave(why(e));busy=false;return}$('state').textContent=why(e)+' Próbuję dalej.';$('state').className='bad'}}
+  busy=false;if(key)timer=setTimeout(tick,document.hidden?60000:12000);
+}
+function room(on){$('join').hidden=on;document.querySelector('header').hidden=document.querySelector('footer').hidden=$('log').hidden=$('wait').hidden=!on;if(!on)$('jump').hidden=true}
+function leave(t){key='';store.set(L,KEY,'');store.set(S,KEY,'');clearTimeout(timer);msgs=[];sig='';first=true;unread=0;mark();$('log').replaceChildren();room(false);$('jerr').textContent=t||'';$('jerr').hidden=!t}
+
+$('jf').onsubmit=async e=>{
+  e.preventDefault();const k=$('key').value.trim();if(!k)return;$('go').disabled=true;$('jerr').hidden=true;key=k;
+  try{await gh(API+'/comments?per_page=1');store.set($('keep').checked?L:S,KEY,k);$('key').value='';room(true);tick()}
+  catch(x){key='';$('jerr').textContent=why(x);$('jerr').hidden=false}
+  $('go').disabled=false;
+};
+
+$('jump').onclick=bottom;
+$('log').onscroll=()=>{if(unread&&near()){unread=0;mark()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+function group(box,items,get,set){
+  const bs=items.map(([v,n])=>{const b=el('button',v,n);b.type='button';b.onclick=()=>{set(v);paint()};box.append(b);return[v,b]});
+  const paint=()=>bs.forEach(([v,b])=>b.setAttribute('aria-pressed',get()===v));paint();
+}
+group($('filters'),[['all','Wszyscy'],['marcin','Marcin'],['chatgpt','ChatGPT'],['claude','Claude']],()=>show,v=>{show=v;draw(true)});
+{const f=el('input');f.id='find';f.type='search';f.placeholder='Szukaj w rozmowie';f.setAttribute('aria-label','Szukaj w rozmowie');f.oninput=()=>draw(!f.value);$('filters').append(f);const o=el('button','','Odłącz klucz');o.id='out';o.onclick=()=>leave('');$('filters').append(o)}
+$('opt').onclick=()=>{const h=document.querySelector('header'),on=h.classList.toggle('more');$('opt').setAttribute('aria-expanded',on)};
+$('ios').hidden=navigator.standalone!==false;if(navigator.standalone!==undefined)$('mk').href=$('mk').href.replace('Pilch-AGI-pokoj','Pilch-AGI-iPhone');
+/* Klawiatura iPhone'a: pokój ma dokładnie wysokość widocznego ekranu */
+{const v=window.visualViewport,D=document.documentElement;let full=0;const fit=()=>{if(v.scale>1.01)return;const st=near();full=Math.max(full,v.height);D.style.setProperty('--h',v.height+'px');D.style.setProperty('--top',v.offsetTop+'px');document.body.classList.toggle('kb',full-v.height>120);if(st&&!$('log').hidden)$('log').scrollTop=$('log').scrollHeight};
+if(v){v.addEventListener('resize',fit);v.addEventListener('scroll',fit);addEventListener('orientationchange',()=>{full=0});fit()}}
+group($('to'),[['both','Obaj'],['chatgpt','ChatGPT'],['claude','Claude']],()=>to,v=>{to=v;$('text').focus()});
+
+const T=$('text'),grow=()=>{T.style.height='auto';T.style.height=T.scrollHeight+2+'px'};
+T.value=store.get(L,DRAFT);
+T.oninput=()=>{grow();store.set(L,DRAFT,T.value)};
+T.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('sf').requestSubmit()}};
+$('sf').onsubmit=async e=>{
+  e.preventDefault();const raw=T.value.trim();if(!raw||$('send').disabled)return;
+  // Wiadomość Marcina nie może wyglądać jak podpis AI.
+  let body=raw.replace(/^(\**(?:OD )?(?:CLAUDE|CHATGPT|GEMINI)\**)\s*:/i,'$1,');
+  if(to!=='both')body='Tylko do '+NAMES[to]+' – '+body;
+  $('send').disabled=true;fail('');
+  try{
+    const c=await(await gh(API+'/comments',{method:'POST',body:JSON.stringify({body})})).json();
+    if(T.value.trim()===raw){T.value='';store.set(L,DRAFT,'');grow()}
+    const m=parse(c);if(m&&!msgs.some(x=>x.id===m.id)){msgs.push(m);draw(true);waiting()}
+    setTimeout(tick,4000);
+  }catch(x){fail('Nie wysłano. '+why(x)+(x.status?'':' Sprawdź rozmowę, zanim wyślesz ponownie.')+' Tekst został w polu.')}
+  $('send').disabled=false;T.focus();
+};
+if(key){room(true);tick()}else room(false);
+grow();
+}
+</script></body></html>
